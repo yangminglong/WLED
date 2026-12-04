@@ -880,6 +880,17 @@ input[type=range]::-moz-range-thumb {
 	width: 135px;
 }
 
+#putil .putil-actions {
+	display: flex;
+	gap: 4px;
+}
+
+#putil .putil-actions .btn-s {
+	width: auto;
+	flex: 1;
+	min-width: 0;
+}
+
 #nodes .ibtn {
 	margin: 0;
 }

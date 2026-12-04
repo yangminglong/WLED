@@ -62,6 +62,7 @@
 		for (var p of Object.entries(presets)) {
 			var id = p[0];
 			var name = p[1].n || ("Preset " + id);
+			if (p[1].playlist && p[1].playlist.favor) name += " ★";
 			sortedPresetOptions += `<option value="${esc(id)}">${esc(id)}: ${esc(name)}</option>`;
 		}
 	}

@@ -273,6 +273,8 @@ void unloadPlaylist();
 int16_t loadPlaylist(JsonObject playlistObject, byte presetId = 0);
 void handlePlaylist();
 void serializePlaylist(JsonObject obj);
+bool isFavorListActive(byte presetId);
+bool advanceFavorList(byte presetId);
 
 //presets.cpp
 const char *getPresetsFileName(bool persistent = true);
