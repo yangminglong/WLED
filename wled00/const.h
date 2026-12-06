@@ -480,7 +480,7 @@ static_assert(WLED_MAX_BUSSES <= 32, "WLED_MAX_BUSSES exceeds hard limit");
 #define HUE_ERROR_TIMEOUT       251
 #define HUE_ERROR_ACTIVE        255
 
-//Segment option byte bits
+//Segment option bits
 #define SEG_OPTION_SELECTED       0
 #define SEG_OPTION_REVERSED       1
 #define SEG_OPTION_ON             2
@@ -490,6 +490,7 @@ static_assert(WLED_MAX_BUSSES <= 32, "WLED_MAX_BUSSES exceeds hard limit");
 #define SEG_OPTION_REVERSED_Y     6
 #define SEG_OPTION_MIRROR_Y       7
 #define SEG_OPTION_TRANSPOSED     8
+#define SEG_OPTION_PAL_REVERSED  16            //Reverse the order of the selected palette (first and last entry swapped)
 
 //Segment differs return byte
 #define SEG_DIFFERS_BRI        0x01 // opacity

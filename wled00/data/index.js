@@ -7,6 +7,7 @@ var nlMode = false;
 var segLmax = 0; // size (in pixels) of largest selected segment
 var selectedFx = 0;
 var selectedPal = 0;
+var selectedPalRev = false; // reversed order of the selected palette ("rP" segment option)
 var csel = 0; // selected color slot (0-2)
 var cpick; // iro color picker
 var currentPreset = -1;
@@ -1087,7 +1088,7 @@ function genPalPrevCss(id)
 		gradient.push(`rgb(${r},${g},${b}) ${index}%`);
 	});
 
-	return `background: linear-gradient(to right,${gradient.join()});`;
+	return `background: linear-gradient(to ${selectedPalRev ? 'left' : 'right'},${gradient.join()});`;
 }
 
 function generateListItemHtml(listName, id, name, clickAction, extraHtml = '', effectPar = '')
@@ -1611,6 +1612,7 @@ function readState(s,command=false)
 	}
 
 	selectedPal = i.pal;
+	selectedPalRev = (i.rP === true); // undefined on firmware without the option
 	selectedFx = i.fx;
 	redrawPalPrev(); // if any color changed (random palette did at least)
 	updateUI();
@@ -1749,7 +1751,22 @@ function setEffectParameters(idx)
 			palw.lastElementChild.close();
 		}
 	}
-	pall.innerHTML = icon + text;
+	pall.innerHTML = icon + `<span class="hd">${text}</span>`;
+	// palette reverse option ("rP"): a checkbox behind the title text. The title row stays visible to host it even
+	// when labels are hidden (the simplified UI keeps the checkbox inside the palette dialog, see simplifyUI())
+	const palUsed = palw.style.display !== "none";
+	const palrev = gId('palrev');
+	if (!palUsed) {
+		if (palrev) palrev.classList.add('hide'); // effect does not use the palette
+	} else if (palrev) {
+		palrev.classList.remove('hide'); // only survives the title redraw inside the simplified UI palette dialog
+		palrev.firstElementChild.checked = selectedPalRev;
+	} else if (simplifiedUI && gId("palw").lastElementChild.tagName == "DIALOG") {
+		gId("palw").lastElementChild.firstElementChild.insertAdjacentHTML('afterend', palRevHtml());
+	} else {
+		pall.insertAdjacentHTML('beforeend', palRevHtml());
+	}
+	if (!simplifiedUI) pall.style.display = (palUsed || cfg.comp.labels) ? "" : "none"; // nothing left to show on this row
 	// not all color selectors shown, hide palettes created from color selectors
 	// NOTE: this will disallow user to select "* Color ..." palettes which may be undesirable in some cases or for some users
 	//for (let e of (gId('pallist').querySelectorAll('.lstI')||[])) {
@@ -2343,6 +2360,7 @@ function rptSeg(s)
 	var sel = gId(`seg${s}sel`).checked;
 	var pwr = gId(`seg${s}pwr`).classList.contains('act');
 	var obj = {"seg": {"id": s, "n": name, "start": start, "stop": (cfg.comp.seglen?start:0)+stop, "rev": rev, "mi": mi, "on": pwr, "bri": parseInt(gId(`seg${s}bri`).value), "sel": sel}};
+	if (gId('palrev') && !gId('palrev').classList.contains('hide')) obj.seg.rP = gId('palrev').firstElementChild.checked; // keep palette orientation
 	if (gId(`seg${s}grp`)) {
 		var grp = parseInt(gId(`seg${s}grp`).value);
 		var spc = parseInt(gId(`seg${s}spc`).value);
@@ -2521,6 +2539,17 @@ function setPalette(paletteId = null)
 	}
 
 	var obj = {"seg": {"pal": paletteId}};
+	requestJson(obj);
+}
+
+function palRevHtml()
+{
+	return `<label class="check palrev" id="palrev" title="Reverse the order of the palette"><input type="checkbox" onchange="setPalRev(this.checked)"${selectedPalRev?" checked":""}><span class="checkmark"></span>Reverse</label>`;
+}
+
+function setPalRev(rev)
+{
+	var obj = {"seg": {"rP": rev}}; // applies to all selected segments, like setPalette()
 	requestJson(obj);
 }
 
@@ -3365,6 +3394,9 @@ function simplifyUI() {
 	gId("Colors").insertBefore(gId("segcont"), gId("pall"));
 	// Put preset quick load before palette list and segemts
 	gId("Colors").insertBefore(gId("pql"), gId("pall"));
+
+	// Move the palette reverse option from the (hidden) title row behind the search bar, so it ends up inside the dialog
+	if (gId('palrev')) gId("palw").firstElementChild.insertAdjacentElement('afterend', gId('palrev'));
 
 	// Create dropdown for palette list
 	createDropdown("palw", "Change palette");

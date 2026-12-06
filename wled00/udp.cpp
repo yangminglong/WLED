@@ -301,7 +301,8 @@ static void parseNotifyPacket(const uint8_t *udpIn) {
         strip.resume();
         continue; // we do receive bounds, but not options
       }
-      selseg.options = (selseg.options & 0x0071U) | (udpIn[9 +ofs] & 0x0E); // ignore selected, freeze, reset & transitional
+      // ignore selected, freeze, reset & transitional; the reversed-palette option is not part of the packet, keep the local setting
+      selseg.options = (selseg.options & (0x0071U | (1U << SEG_OPTION_PAL_REVERSED))) | (udpIn[9 +ofs] & 0x0E);
       selseg.setOpacity(udpIn[10+ofs]);
       if (applyEffects) {
         DEBUG_PRINTF_P(PSTR("Apply effect: %u\n"), id);
@@ -325,7 +326,8 @@ static void parseNotifyPacket(const uint8_t *udpIn) {
         // freeze, reset should never be synced
         // LSB to MSB: select, reverse, on, mirror, freeze, reset, reverse_y, mirror_y, transpose, map1d2d (3), ssim (2), set (2)
         DEBUG_PRINTF_P(PSTR("Apply options: %u\n"), id);
-        selseg.options = (selseg.options & 0b0000000000110001U) | ((uint16_t)udpIn[28+ofs]<<8) | (udpIn[9 +ofs] & 0b11001110U); // ignore selected, freeze, reset
+        // ignore selected, freeze, reset; the reversed-palette option is not part of the packet, keep the local setting
+        selseg.options = (selseg.options & (0b0000000000110001U | (1U << SEG_OPTION_PAL_REVERSED))) | ((uint16_t)udpIn[28+ofs]<<8) | (udpIn[9 +ofs] & 0b11001110U);
         if (applyEffects) {
           DEBUG_PRINTF_P(PSTR("Apply sliders: %u\n"), id);
           selseg.custom1 = udpIn[29+ofs];

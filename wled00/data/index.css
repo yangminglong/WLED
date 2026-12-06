@@ -1184,6 +1184,29 @@ TD .revchkl {
 	margin-top: 0;
 }
 
+/* palette section title: icon, title text and the reverse option share one centered line (also when labels are hidden) */
+#pall {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+}
+
+/* palette reverse option: behind the "Color palette" title text */
+.palrev {
+	display: inline-block;
+	padding: 0 0 0 30px;
+	font-size: 15px;
+	line-height: 24px;
+	white-space: nowrap;
+}
+
+/* ... or centered above the list inside the palette dialog of the simplified UI */
+dialog .palrev {
+	display: table;
+	margin: 0 auto 8px;
+}
+
 .check input, .radio input {
 	position: absolute;
 	opacity: 0;
