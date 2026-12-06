@@ -5,7 +5,7 @@
 #ifndef WLED_VERSION
   #warning WLED_VERSION was not set - using default value of 'dev'
   //#define WLED_VERSION dev
-  #define WLED_VERSION 17.0.0-devV5  // ToDO: remove once that set_metadata.py is fixed for V5
+  #define WLED_VERSION 17.0.0-devV6  // ToDO: remove once that set_metadata.py is fixed for V5
   #if !defined(WLED_REPO)
     #define WLED_REPO "wled/wled"    // ToDO: remove once that set_metadata.py is fixed for V5
   #endif
