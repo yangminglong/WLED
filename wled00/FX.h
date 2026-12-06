@@ -445,7 +445,7 @@ class Segment {
     uint16_t stopY;   // stop Y coordinate 2D (bottom); there should be no more than 255 rows
     uint16_t offset;  // offset for 1D effects (effect will wrap around)
     union {
-      mutable uint16_t options; //bit pattern: msb first: [transposed mirrorY reverseY] transitional (tbd) paused needspixelstate mirrored on reverse selected
+      mutable uint32_t options; //bit pattern: msb first: [reverse palette] [transposed mirrorY reverseY] transitional (tbd) paused needspixelstate mirrored on reverse selected
       struct {
         mutable bool selected : 1;  //     0 : selected
         bool    reverse       : 1;  //     1 : reversed
@@ -459,6 +459,7 @@ class Segment {
         uint8_t map1D2D       : 3;  //  9-11 : mapping for 1D effect on 2D (0-use as strip, 1-expand vertically, 2-circular/arc, 3-rectangular/corner, ...)
         uint8_t soundSim      : 2;  // 12-13 : 0-3 sound simulation types ("soft" & "hard" or "on"/"off")
         mutable uint8_t set   : 2;  // 14-15 : 0-3 UI segment sets/groups
+        bool    pal_reverse   : 1;  //    16 : reversed order of the selected palette
       };
     };
     uint8_t  grouping, spacing;

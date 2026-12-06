@@ -22,7 +22,7 @@ namespace {
     uint16_t spacing;
     uint16_t startY;
     uint16_t stopY;
-    uint16_t options;
+    uint32_t options;
     uint8_t  mode;
     uint8_t  palette;
     uint8_t  opacity;
@@ -58,8 +58,8 @@ namespace {
     if (a.stopY != b.stopY)         d |= SEG_DIFFERS_BOUNDS;
 
     //bit pattern: (msb first)
-    // set:2, sound:2, mapping:3, transposed, mirrorY, reverseY, [reset,] paused, mirrored, on, reverse, [selected]
-    if ((a.options & 0b1111111111011110U) != (b.options & 0b1111111111011110U)) d |= SEG_DIFFERS_OPT;
+    // [reverse palette], set:2, sound:2, mapping:3, transposed, mirrorY, reverseY, [reset,] paused, mirrored, on, reverse, [selected]
+    if ((a.options & 0b00000000000000011111111111011110U) != (b.options & 0b00000000000000011111111111011110U)) d |= SEG_DIFFERS_OPT;
     if ((a.options & 0x0001U) != (b.options & 0x0001U))                         d |= SEG_DIFFERS_SEL;
     for (unsigned i = 0; i < NUM_COLORS; i++) if (a.colors[i] != b.colors[i])   d |= SEG_DIFFERS_COL;
 
@@ -159,6 +159,7 @@ static bool deserializeSegment(JsonObject elem, byte it, byte presetId = 0)
   bool     selected  = getBoolVal(elem["sel"], seg.selected);
   bool     reverse   = getBoolVal(elem["rev"], seg.reverse);
   bool     mirror    = getBoolVal(elem["mi"] , seg.mirror);
+  bool     palRev    = getBoolVal(elem[F("rP")], seg.pal_reverse);
   #ifndef WLED_DISABLE_2D
   bool     reverse_y = getBoolVal(elem["rY"]   , seg.reverse_y);
   bool     mirror_y  = getBoolVal(elem["mY"]   , seg.mirror_y);
@@ -279,6 +280,7 @@ static bool deserializeSegment(JsonObject elem, byte it, byte presetId = 0)
   seg.selected  = selected;
   seg.reverse   = reverse;
   seg.mirror    = mirror;
+  seg.pal_reverse = palRev;
   #ifndef WLED_DISABLE_2D
   seg.reverse_y = reverse_y;
   seg.mirror_y  = mirror_y;
@@ -630,6 +632,7 @@ static void serializeSegment(JsonObject& root, const Segment& seg, byte id, bool
   root["sel"] = seg.isSelected();
   root["rev"] = seg.reverse;
   root["mi"]  = seg.mirror;
+  root[F("rP")] = seg.pal_reverse;
   #ifndef WLED_DISABLE_2D
   if (strip.isMatrix) {
     root["rY"] = seg.reverse_y;

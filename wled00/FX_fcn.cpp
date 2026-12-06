@@ -283,6 +283,13 @@ void Segment::loadPalette(CRGBPalette16 &targetPalette, uint8_t pal) {
       }
       break;
   }
+  // reversed order of the selected palette: swap first and last entry etc. (applies to every palette loaded for this
+  // segment, including the ones used for transitions, so no special handling is needed there)
+  if (pal_reverse) for (unsigned i = 0; i < 8; i++) {
+    CRGB entry = targetPalette.entries[i];
+    targetPalette.entries[i] = targetPalette.entries[15 - i];
+    targetPalette.entries[15 - i] = entry;
+  }
 }
 
 void Segment::handleTransition() {
